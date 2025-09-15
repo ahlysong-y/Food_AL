@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Food_ALS — Menu & Order Demo</title>
+    <meta
+      name="description"
+      content="Food_ALS: simple HTML/CSS/JS food menu with add-to-cart and order summary (demo)."
+    />
+    <style>
+      :root {
+        --accent: #ff6b6b;
+        --bg: #fbfdff;
+        --card: #ffffff;
+        --muted: #6b7280;
+        --radius: 12px;
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+        color: #0f172a;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 1.25rem auto;
+        padding: 0 1rem;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.8rem 0;
+      }
+      .brand {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        font-weight: 800;
+      }
+      .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+      }
+      nav {
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+      }
+      nav a {
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        align-items: center;
+        margin: 1rem 0;
+      }
+      .hero-card {
+        background: var(--card);
+        padding: 1.25rem;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.6rem;
+      }
+      p.lead {
+        margin: 0.5rem 0 0;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+      .item {
+        background: var(--card);
+        padding: 1rem;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: column;
+      }
+      .thumb {
+        height: 140px;
+        border-radius: 10px;
+        background: #f3f4f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #9ca3af;
+        margin-bottom: 0.6rem;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .price {
+        font-weight: 800;
+      }
+      .desc {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin: 0.45rem 0 0;
+      }
+      .actions {
+        margin-top: auto;
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+      .btn {
+        padding: 0.5rem 0.8rem;
+        border-radius: 10px;
+        border: none;
+        background: var(--accent);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .btn.ghost {
+        background: transparent;
+        border: 1px solid #ececec;
+        color: var(--muted);
+      }
+
+      .cart-bar {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        background: linear-gradient(90deg, var(--accent), #ff8a65);
+        color: white;
+        padding: 0.7rem 0.9rem;
+        border-radius: 999px;
+        box-shadow: 0 10px 30px rgba(16, 24, 40, 0.2);
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+        cursor: pointer;
+      }
+
+      /* Modal/cart */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+      .cart {
+        background: var(--card);
+        width: 100%;
+        max-width: 520px;
+        border-radius: 12px;
+        padding: 1rem;
+        box-shadow: 0 20px 60px rgba(2, 6, 23, 0.25);
+      }
+      .cart h3 {
+        margin: 0 0 0.5rem 0;
+      }
+      .cart-list {
+        max-height: 360px;
+        overflow: auto;
+        margin: 0.5rem 0;
+      }
+      .cart-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px dashed #eef2f7;
+      }
+      .small {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      footer {
+        text-align: center;
+        color: var(--muted);
+        margin: 2rem 0;
+      }
+
+      @media (min-width: 900px) {
+        .hero {
+          grid-template-columns: 1fr 360px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="container">
+      <div class="brand">
+        <div class="logo">F</div>
+        <div>
+          <div>Food_ALS</div>
+          <div style="font-size: 0.8rem; color: var(--muted)">
+            Delicious demo menu
+          </div>
+        </div>
+      </div>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="hero-card">
+          <h1>Fresh food, fast service</h1>
+          <p class="lead">
+            Browse our menu, add favorites to your cart, and get a simple order
+            summary. This is a static demo — no server required.
+          </p>
+          <div style="margin-top: 1rem; display: flex; gap: 0.5rem">
+            <button class="btn" onclick="scrollToMenu()">View Menu</button>
+            <a class="btn ghost" href="#contact">Contact</a>
+          </div>
+        </div>
+
+        <aside class="hero-card small">
+          <strong>Open today</strong>
+          <p class="small">Mon - Sun: 9:00 AM – 10:00 PM</p>
+          <hr />
+          <div class="small">
+            <strong>Address</strong><br />123 Food Alley, Your City
+          </div>
+        </aside>
+      </section>
+
+      <section id="menu">
+        <h2 style="margin-bottom: 0.5rem">Menu</h2>
+        <div class="grid" id="menuGrid"></div>
+      </section>
+
+      <section id="about" style="margin-top: 1rem">
+        <div class="hero-card">
+          <h3>About Food_ALS</h3>
+          <p class="small">
+            Food_ALS is a demo project showing a simple HTML/CSS/JS menu with
+            cart functionality. Use it as a starter for learning or quick
+            prototypes.
+          </p>
+        </div>
+      </section>
+
+      <section id="contact" style="margin-top: 1rem">
+        <div class="hero-card">
+          <h3>Contact</h3>
+          <form id="contactForm" onsubmit="return handleContact(event)">
+            <label class="small"
+              >Name<br /><input
+                id="cname"
+                required
+                style="
+                  width: 100%;
+                  padding: 0.5rem;
+                  border-radius: 8px;
+                  border: 1px solid #eef2f7;
+                "
+            /></label>
+            <label class="small"
+              >Message<br /><textarea
+                id="cmsg"
+                rows="3"
+                required
+                style="
+                  width: 100%;
+                  padding: 0.5rem;
+                  border-radius: 8px;
+                  border: 1px solid #eef2f7;
+                "
+              ></textarea>
+            </label>
+            <div style="margin-top: 0.5rem">
+              <button class="btn">Send</button>
+            </div>
+            <div
+              id="contactFeedback"
+              class="small"
+              style="margin-top: 0.4rem; color: var(--muted)"
+            ></div>
+          </form>
+        </div>
+      </section>
+
+      <footer>Built with ❤️ — Food_ALS demo</footer>
+    </main>
+
+    <div class="cart-bar" id="cartBar" onclick="openCart()">
+      🧺
+      <span id="cartCount" style="font-weight: 800; margin-left: 0.4rem"
+        >0</span
+      >
+      <span style="opacity: 0.9; margin-left: 0.6rem" id="cartTotal"
+        >$0.00</span
+      >
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="cart" role="dialog" aria-modal="true">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <h3>Your Order</h3>
+          <button class="btn ghost" onclick="closeCart()">Close</button>
+        </div>
+        <div class="cart-list" id="cartList"></div>
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.6rem;
+          "
+        >
+          <div class="small">Total</div>
+          <div style="font-weight: 800" id="cartTotalBottom">$0.00</div>
+        </div>
+        <div style="margin-top: 0.8rem; display: flex; gap: 0.5rem">
+          <button class="btn" onclick="placeOrder()">Place Order</button>
+          <button class="btn ghost" onclick="clearCart()">Clear</button>
+        </div>
+        <div
+          id="orderMsg"
+          class="small"
+          style="margin-top: 0.6rem; color: var(--muted)"
+        ></div>
+      </div>
+    </div>
+
+    <script>
+      // Demo menu data (you can change or expand)
+      const MENU = [
+        {
+          id: 1,
+          name: "Classic Burger",
+          desc: "Beef patty, lettuce, tomato, cheese",
+          price: 6.99,
+        },
+        {
+          id: 2,
+          name: "Veggie Wrap",
+          desc: "Grilled veggies, hummus, greens",
+          price: 5.49,
+        },
+        {
+          id: 3,
+          name: "Spicy Chicken",
+          desc: "Crispy chicken, spicy mayo, pickles",
+          price: 7.49,
+        },
+        {
+          id: 4,
+          name: "Caesar Salad",
+          desc: "Romaine, parmesan, croutons",
+          price: 4.99,
+        },
+        { id: 5, name: "Fries", desc: "Crispy golden fries", price: 2.49 },
+        {
+          id: 6,
+          name: "Mango Smoothie",
+          desc: "Fresh mango, yogurt, honey",
+          price: 3.99,
+        },
+      ];
+
+      // Simple cart stored in-memory
+      let cart = {};
+
+      function formatPrice(v) {
+        return "$" + v.toFixed(2);
+      }
+
+      function renderMenu() {
+        const grid = document.getElementById("menuGrid");
+        grid.innerHTML = "";
+        MENU.forEach((item) => {
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+          <div class="thumb">🍽️</div>
+          <div class="meta">
+            <div><strong>${item.name}</strong></div>
+            <div class="price">${formatPrice(item.price)}</div>
+          </div>
+          <div class="desc">${item.desc}</div>
+          <div class="actions">
+            <button class="btn" onclick="addToCart(${item.id})">Add</button>
+            <button class="btn ghost" onclick="addToCart(${
+              item.id
+            },1,true)">+1</button>
+          </div>
+        `;
+          grid.appendChild(div);
+        });
+      }
+
+      function addToCart(id, qty = 1, showToast = false) {
+        const item = MENU.find((m) => m.id === id);
+        if (!item) return;
+        cart[id] = cart[id] || { item, qty: 0 };
+        cart[id].qty += qty;
+        updateCartUI();
+        if (showToast) toast(`${item.name} added`);
+      }
+
+      function updateCartUI() {
+        const count = Object.values(cart).reduce((s, i) => s + i.qty, 0);
+        const total = Object.values(cart).reduce(
+          (s, i) => s + i.qty * i.item.price,
+          0
+        );
+        document.getElementById("cartCount").textContent = count;
+        document.getElementById("cartTotal").textContent = formatPrice(total);
+        document.getElementById("cartTotalBottom").textContent =
+          formatPrice(total);
+      }
+
+      function openCart() {
+        document.getElementById("overlay").style.display = "flex";
+        renderCartList();
+      }
+      function closeCart() {
+        document.getElementById("overlay").style.display = "none";
+      }
+
+      function renderCartList() {
+        const list = document.getElementById("cartList");
+        list.innerHTML = "";
+        if (Object.keys(cart).length === 0) {
+          list.innerHTML = '<div class="small">Your cart is empty.</div>';
+          return;
+        }
+        Object.values(cart).forEach((row) => {
+          const r = document.createElement("div");
+          r.className = "cart-row";
+          r.innerHTML = `
+          <div style="flex:1">
+            <div><strong>${row.item.name}</strong></div>
+            <div class="small">${formatPrice(row.item.price)} × ${row.qty}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.3rem;align-items:flex-end">
+            <div style="font-weight:800">${formatPrice(
+              row.item.price * row.qty
+            )}</div>
+            <div style="display:flex;gap:.3rem">
+              <button class="btn ghost" onclick="changeQty(${
+                row.item.id
+              }, -1)">-</button>
+              <button class="btn" onclick="changeQty(${
+                row.item.id
+              }, 1)">+</button>
+            </div>
+          </div>
+        `;
+          list.appendChild(r);
+        });
+      }
+
+      function changeQty(id, delta) {
+        if (!cart[id]) return;
+        cart[id].qty += delta;
+        if (cart[id].qty <= 0) delete cart[id];
+        renderCartList();
+        updateCartUI();
+      }
+
+      function clearCart() {
+        cart = {};
+        renderCartList();
+        updateCartUI();
+        document.getElementById("orderMsg").textContent = "";
+      }
+
+      function placeOrder() {
+        if (Object.keys(cart).length === 0) {
+          document.getElementById("orderMsg").textContent =
+            "Add items before placing an order.";
+          return;
+        }
+        // Demo: create order summary and 'submit'
+        const items = Object.values(cart)
+          .map((r) => `${r.qty}× ${r.item.name}`)
+          .join(", ");
+        const total = Object.values(cart).reduce(
+          (s, i) => s + i.qty * i.item.price,
+          0
+        );
+        document.getElementById(
+          "orderMsg"
+        ).textContent = `Order placed: ${items} — ${formatPrice(
+          total
+        )} (demo).`;
+        // Clear cart after placing order
+        cart = {};
+        updateCartUI();
+        renderCartList();
+      }
+
+      function scrollToMenu() {
+        document.getElementById("menu").scrollIntoView({ behavior: "smooth" });
+      }
+
+      // Simple toast
+      function toast(msg) {
+        const t = document.createElement("div");
+        t.textContent = msg;
+        t.style.position = "fixed";
+        t.style.left = "50%";
+        t.style.transform = "translateX(-50%)";
+        t.style.bottom = "90px";
+        t.style.background = "rgba(15,23,42,0.9)";
+        t.style.color = "white";
+        t.style.padding = ".5rem 1rem";
+        t.style.borderRadius = "8px";
+        t.style.boxShadow = "0 8px 30px rgba(2,6,23,0.2)";
+        document.body.appendChild(t);
+        setTimeout(() => {
+          t.style.transition = "opacity .4s";
+          t.style.opacity = "0";
+          setTimeout(() => t.remove(), 400);
+        }, 900);
+      }
+
+      // Contact demo
+      function handleContact(e) {
+        e.preventDefault();
+        const name = document.getElementById("cname").value.trim();
+        const msg = document.getElementById("cmsg").value.trim();
+        if (!name || !msg) {
+          document.getElementById("contactFeedback").textContent =
+            "Please add a name and message.";
+          return false;
+        }
+        document.getElementById("contactFeedback").textContent =
+          "Thanks " + name + " — message received (demo).";
+        e.target.reset();
+        return false;
+      }
+
+      // Init
+      renderMenu();
+      updateCartUI();
+    </script>
+  </body>
+</html>
